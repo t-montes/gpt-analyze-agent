@@ -43,33 +43,41 @@ GEMINI_KEY=your_gemini_api_key_here
 
 ## 📊 ChatGPT Data Analysis
 
-### Search Conversations
+### Natural Language Query Interface
+
+The main interface now uses natural language! Just ask what you want:
 
 ```bash
-# Search by role and date
-python main.py --role assistant --date-before '2023-01-01'
+# Ask in plain English
+python main.py "Show me my longest assistant responses from 2023"
 
-# Search by text
-python main.py --text 'python' --role user
+# Search for specific topics
+python main.py "What did I ask about Python?"
 
-# Search by length
-python main.py --role assistant --min-length 1000
+# Find conversations
+python main.py "Find all conversations about machine learning"
 
-# Complex search with export
-python main.py --text 'AI' --role assistant --date-after '2023-01-01' --export
+# Filter by criteria
+python main.py "Get assistant messages longer than 1000 characters"
+
+# Recent messages
+python main.py "Show me recent conversations from last year"
+
+# Short queries get inline answers
+python main.py "Show me 3 short messages about hello"
 ```
 
-### Available Options
+### How It Works
 
-- `--text <query>` - Search for text in messages
-- `--role <user|assistant>` - Filter by role
-- `--date-before <date>` - Messages before date
-- `--date-after <date>` - Messages after date
-- `--min-length <n>` - Minimum text length
-- `--max-length <n>` - Maximum text length
-- `--export` - Export results to JSON
+1. 🤖 **AI Agent** parses your natural language query
+2. 🔍 **Smart Search** applies appropriate filters
+3. 💾 **Auto Export** saves results to JSON
+4. 💬 **Smart Answer** (if results < 10k tokens) generates an answer
+5. 📁 **Always** shows the export file path at the end
 
-### Helper Functions
+### Programmatic Usage (Helper Functions)
+
+If you want to use the helpers directly in your own scripts:
 
 ```python
 from helpers import load_all_messages, search_messages, export_results
@@ -77,7 +85,7 @@ from helpers import load_all_messages, search_messages, export_results
 # Load all messages
 messages = load_all_messages('data')
 
-# Search
+# Search with filters
 results = search_messages(
     messages,
     text_query='python',
@@ -85,8 +93,9 @@ results = search_messages(
     min_length=500
 )
 
-# Export
-export_results(results, 'exports')
+# Export results
+output_path = export_results(results, 'exports')
+print(f"Saved to {output_path}")
 ```
 
 ## 🤖 Gemini LLM Module
@@ -151,23 +160,32 @@ python-dotenv>=1.0.0
 google-genai>=1.0.0
 ```
 
-## 📝 Example: Combining Both Tools
+## 📝 Examples
+
+### Natural Language Query
+
+The easiest way to query your data:
+
+```bash
+# Ask anything in plain English
+python main.py "What are my most common topics from 2024?"
+python main.py "Show me assistant responses about coding"
+python main.py "Find my longest messages"
+```
+
+### Programmatic Analysis
+
+For custom analysis, combine the helpers with LLM:
 
 ```python
 from helpers import load_all_messages, search_messages
 from llm import GeminiLLM
 
-# 1. Load ChatGPT conversations
+# 1. Load and search
 messages = load_all_messages('data')
+long_responses = search_messages(messages, role='assistant', min_length=1000)
 
-# 2. Find long assistant responses
-long_responses = search_messages(
-    messages,
-    role='assistant',
-    min_length=1000
-)
-
-# 3. Analyze with Gemini
+# 2. Analyze with Gemini
 llm = GeminiLLM()
 result = llm.generate(
     prompt=f"Summarize these {len(long_responses)} responses in 3 bullet points",
@@ -180,13 +198,27 @@ print(result['response'])
 
 ## 🎯 Key Features
 
-### ChatGPT Data Analysis
+### 🧠 Agentic Query System (`main.py` + `agent.py`)
+- **Complex queries** with OR/AND logic automatically handled
+- **Keyword expansion** via internet search for abstract concepts
+- **Multi-search** with automatic deduplication
+- **Complete logging** of every agent step in JSON
+- Ask questions in plain English
+- Smart inline answers for small results (<10k tokens)
+- Always exports to JSON with full path
+
+**Examples:**
+- "Messages about Python **or** JavaScript" → Multi-search
+- "Personal topics" → Keyword expansion via Google Search
+- Simple queries still work: "Find Python messages" → Direct search
+
+### 📊 ChatGPT Data Analysis (`helpers.py`)
 - Load 24,813 messages from 3,231 conversations
 - Search by text, role, date, length
 - Export results to JSON
 - Fast and efficient
 
-### Gemini LLM Module
+### 🤖 Gemini LLM Module (`llm.py`)
 - Complete API wrapper with all features
 - Automatic incompatibility checking
 - Token and timing tracking
@@ -224,8 +256,8 @@ The module automatically validates and raises `ValueError` for incompatible comb
 ## 🎉 Quick Verification
 
 ```bash
-# Test ChatGPT data loading
-python main.py --role assistant --min-length 500 | head -20
+# Test natural language query interface
+python main.py "Show me 3 short messages about hello"
 
 # Test Gemini LLM (quick mode)
 python llm.test.py --quick
@@ -518,4 +550,441 @@ print(f"API call time: {result['delays']['api_call']:.2f}s")
 5. **Use code execution** for calculations/data processing
 6. **Set temperature high** (1.0-2.0) for creative tasks
 7. **Set temperature low** (0.0-0.5) for factual tasks
+
+# Natural Language Query Examples
+
+## How to Use
+
+```bash
+python main.py "your natural language query here"
+```
+
+## Example Queries
+
+### 1. Search by Topic
+
+```bash
+python main.py "Find all messages about Python"
+python main.py "What did I ask about machine learning?"
+python main.py "Show me conversations about AI"
+```
+
+### 2. Filter by Role
+
+```bash
+python main.py "Show me my longest messages"
+python main.py "Find assistant responses about coding"
+python main.py "Get my questions from 2023"
+```
+
+### 3. Filter by Date
+
+```bash
+python main.py "Show me messages from 2023"
+python main.py "Find recent conversations from last year"
+python main.py "What did the assistant say before January 2024?"
+```
+
+### 4. Filter by Length
+
+```bash
+python main.py "Find my longest messages"
+python main.py "Show me short assistant responses"
+python main.py "Get messages longer than 1000 characters"
+```
+
+### 5. Combined Filters
+
+```bash
+python main.py "Show me long assistant responses about Python from 2023"
+python main.py "Find short user messages about AI"
+python main.py "Get recent long conversations"
+```
+
+## Output Format
+
+The exported JSON includes comprehensive metadata for debugging:
+
+```json
+{
+  "metadata": {
+    "export_timestamp": "2026-01-02T16:11:59.571328",
+    "original_query": "Find 2 short messages about hello",
+    "parsed_query": {
+      "search_params": {
+        "text_query": "hello",
+        "role": "both",
+        "date_before": "null",
+        "date_after": "null",
+        "min_length": 0,
+        "max_length": 50
+      },
+      "user_question": "Find 2 short messages about hello"
+    },
+    "applied_filters": {
+      "text_query": "hello",
+      "max_length": 50
+    },
+    "statistics": {
+      "total_messages_searched": 24813,
+      "total_conversations": 3231,
+      "results_found": 4,
+      "results_by_role": {
+        "user": 3,
+        "assistant": 1
+      },
+      "date_range": {
+        "earliest": "2024-01-15 21:48:59.597848",
+        "latest": "2025-12-02 17:54:03.753000"
+      },
+      "length_stats": {
+        "min": 6,
+        "max": 34,
+        "average": 14
+      }
+    }
+  },
+  "results": [
+    {
+      "conversation_id": "...",
+      "conversation_title": "...",
+      "message_id": "...",
+      "role": "user",
+      "text": "...",
+      "create_time": 1764716043.753,
+      "update_time": null,
+      "conversation_create_time": 1764716044.323197,
+      "conversation_update_time": 1764716128.287697
+    }
+  ]
+}
+```
+
+## Metadata Fields
+
+### `metadata.original_query`
+The exact query you typed
+
+### `metadata.parsed_query`
+How the AI agent understood your query:
+- `search_params`: All possible parameters extracted
+- `user_question`: The core question you're asking
+
+### `metadata.applied_filters`
+The actual filters that were applied (null values removed)
+
+### `metadata.statistics`
+Useful stats about the search:
+- Total messages/conversations searched
+- Results found
+- Breakdown by role
+- Date range of results
+- Length statistics (min, max, average)
+
+## Behavior
+
+### Small Results (<10k tokens)
+- Generates an inline answer using AI
+- Exports to JSON
+- Shows full path at the end
+
+### Large Results (≥10k tokens)
+- Skips inline answer
+- Exports to JSON
+- Shows full path at the end
+
+### Always
+- Exports results with full metadata
+- Shows the export path: `📁 Results saved at: /full/path/to/file.json`
+
+## Tips
+
+1. **Be natural**: The AI understands conversational queries
+2. **Be specific**: More details = better filtering
+3. **Check metadata**: Use the exported JSON to debug filters
+4. **Iterate**: Refine your query based on the results
+
+## Debugging
+
+If results aren't what you expected, check the exported JSON:
+
+1. Look at `metadata.parsed_query` - Did the AI understand correctly?
+2. Check `metadata.applied_filters` - Are the right filters applied?
+3. Review `metadata.statistics` - Do the numbers make sense?
+4. Adjust your query and try again!
+
+# Agentic Query System
+
+## Overview
+
+The system now includes a full **agentic AI** that can handle complex queries with OR/AND logic, keyword expansion, internet searches, and automatic deduplication.
+
+## How It Works
+
+### 1. Query Detection
+
+The system automatically detects if your query is complex:
+
+**Simple Queries** (Direct search):
+- "Find messages about Python"
+- "Show me my longest messages"
+- "Get assistant responses from 2023"
+
+**Complex Queries** (Agentic system):
+- "Messages about Python **or** JavaScript"
+- "Everything **related to** coding **and** development"
+- "Give me all questions I made about **personal topics**"
+- "Find **similar** conversations"
+
+### 2. Agent Strategies
+
+The agent uses three strategies based on your query:
+
+#### A. **Single Search** (Simple, direct queries)
+One search with specific filters.
+
+#### B. **Multi Search** (OR/AND logic)
+Multiple searches that are merged:
+- "Python or JavaScript" → Search 1: Python + Search 2: JavaScript
+- "Questions about AI or ML" → Search 1: AI + Search 2: ML
+- Results are deduplicated automatically
+
+#### C. **Keyword Expansion** (Abstract concepts)
+Uses Google Search to find related keywords:
+- "Personal topics" → Searches for: family, relationships, emotions, privacy, etc.
+- "Coding topics" → Searches for: programming, development, debugging, etc.
+- Creates multiple searches from keywords
+- Internet search finds current, relevant terms
+
+### 3. Deduplication
+
+- Tracks all message IDs seen across searches
+- Never returns duplicate messages
+- Logs: `duplicates_skipped` count for each search
+
+### 4. Complete Logging
+
+**Every single step** is logged in the exported JSON:
+
+```json
+{
+  "metadata": {
+    "mode": "agentic",
+    "agent_logs": [
+      {
+        "timestamp": "2026-01-02T16:22:50.229762",
+        "step": "Agent Started",
+        "details": "Query: Give me all messages about Python or JavaScript"
+      },
+      {
+        "timestamp": "2026-01-02T16:22:50.229795",
+        "step": "Planning Strategy",
+        "details": "Analyzing query..."
+      },
+      {
+        "timestamp": "2026-01-02T16:22:53.079973",
+        "step": "Strategy Decided",
+        "details": {
+          "strategy": "multi_search",
+          "reasoning": "...",
+          "needs_keywords": false,
+          "num_searches": 2
+        }
+      },
+      {
+        "step": "Search 1",
+        "details": {
+          "description": "Find messages mentioning Python",
+          "filters": {"text_query": "Python", "role": "both"}
+        }
+      },
+      {
+        "step": "Search 1 Results",
+        "details": {
+          "total_found": 2544,
+          "new_unique": 2515,
+          "duplicates_skipped": 29
+        }
+      },
+      // ... more steps
+    ],
+    "agent_plan": {
+      "strategy": "multi_search",
+      "reasoning": "...",
+      "searches": [...]
+    },
+    "deduplication": {
+      "total_seen": 2727,
+      "unique_results": 2727
+    }
+  }
+}
+```
+
+## Example Queries & Behavior
+
+### Example 1: OR Logic
+```bash
+python main.py "Messages about Python or JavaScript"
+```
+
+**Agent Process:**
+1. Detects OR logic
+2. Plans: `multi_search` strategy
+3. Executes: Search 1 (Python) + Search 2 (JavaScript)
+4. Deduplicates: Removes messages containing both
+5. Returns: All unique messages
+
+**Output:**
+- Found 2544 Python messages
+- Found 283 JavaScript messages
+- Skipped 71 duplicates (messages mentioning both)
+- Total: 2727 unique messages
+
+### Example 2: Keyword Expansion
+```bash
+python main.py "Give me all my questions about personal topics"
+```
+
+**Agent Process:**
+1. Detects abstract concept "personal topics"
+2. Plans: `keyword_expansion` strategy with `needs_keywords=true`
+3. Searches internet for related keywords
+4. Generates keywords: family, relationships, emotions, privacy, health, etc.
+5. Executes 10 searches (one per keyword)
+6. Deduplicates all results
+
+**Internet Search Example:**
+```
+Keywords found: family, relationships, emotions, privacy, feelings,
+personal life, mental health, physical health, finances, career,
+hobbies, interests, beliefs, values
+```
+
+### Example 3: Combined Filters
+```bash
+python main.py "Long messages about Python or JavaScript from 2024"
+```
+
+**Agent Process:**
+1. Detects OR + length + date filters
+2. Plans: `multi_search` with filters
+3. Search 1: Python + min_length=500 + date filters
+4. Search 2: JavaScript + min_length=500 + date filters
+5. Merges and deduplicates
+
+## Debugging with Logs
+
+The exported JSON includes **complete transparency**:
+
+### Check Strategy Decision
+```json
+"agent_logs": [
+  {
+    "step": "Strategy Decided",
+    "details": {
+      "strategy": "multi_search",
+      "reasoning": "The user is searching for two distinct programming languages..."
+    }
+  }
+]
+```
+
+### Check Each Search
+```json
+{
+  "step": "Search 1",
+  "details": {
+    "description": "Find messages mentioning Python",
+    "filters": {"text_query": "Python", "role": "both"}
+  }
+},
+{
+  "step": "Search 1 Results",
+  "details": {
+    "total_found": 2544,
+    "new_unique": 2515,
+    "duplicates_skipped": 29
+  }
+}
+```
+
+### Check Deduplication
+```json
+"deduplication": {
+  "total_seen": 2727,
+  "unique_results": 2727
+}
+```
+
+### Check Keywords (if expanded)
+```json
+{
+  "step": "Keywords Found",
+  "details": "Keywords: family, relationships..."
+},
+{
+  "step": "Keywords Extracted",
+  "details": {
+    "count": 14,
+    "keywords": ["family", "relationships", ...]
+  }
+},
+{
+  "step": "Searches Expanded",
+  "details": "Created 10 searches from keywords"
+}
+```
+
+## Advantages
+
+1. **No Duplicates**: Automatic deduplication across all searches
+2. **OR Logic**: Natural "Python or JavaScript" queries work
+3. **AND Logic**: "About Python and long messages" applies all filters
+4. **Keyword Discovery**: Internet search finds related terms you didn't think of
+5. **Complete Logging**: Every step is recorded for debugging
+6. **Smart Planning**: Agent chooses the best strategy automatically
+
+## System Logs in Console
+
+During execution, you see abbreviated logs:
+```
+🧠 Complex query detected - Using agentic system
+   📝 Agent Started: Query: ...
+   📝 Planning Strategy: Analyzing query...
+   📝 Strategy Decided: {'strategy': 'multi_search', ...
+   📝 Search 1: {'description': 'Find messages mentioning Python', ...
+   📝 Search 1 Results: {'total_found': 2544, 'new_unique': 2515, ...
+   📝 Search 2: ...
+   📝 All Searches Complete: {'total_searches': 2, ...
+   📝 Agent Complete: Processed 12 steps
+```
+
+## Tips
+
+1. **Use natural language**: The agent understands conversational queries
+2. **Be specific or abstract**: Both work! "Python" or "programming topics"
+3. **Use OR**: "This or that" automatically triggers multi-search
+4. **Use concepts**: "Personal", "technical", "creative" trigger keyword expansion
+5. **Check the logs**: The JSON file shows exactly what the agent did
+
+## Comparison: Simple vs Agentic
+
+| Feature | Simple Mode | Agentic Mode |
+|---------|-------------|--------------|
+| Query Type | Direct, single topic | OR/AND, abstract concepts |
+| Searches | 1 search | Multiple searches |
+| Deduplication | N/A | Automatic |
+| Keywords | Manual | Auto-generated via internet |
+| Logging | Basic filters | Complete step-by-step |
+| Use Case | "Find Python messages" | "Find Python or JS", "Personal topics" |
+
+## Files
+
+- `agent.py` - The agentic query system
+- `main.py` - Entry point (detects simple vs complex)
+- `helpers.py` - Search functions
+- `llm.py` - Gemini API wrapper
+
+All logs and metadata are exported to `exports/results_TIMESTAMP.json`!
 

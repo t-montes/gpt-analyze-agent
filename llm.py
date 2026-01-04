@@ -252,10 +252,10 @@ class GeminiLLM:
         # Extract usage metadata
         if hasattr(response, 'usage_metadata') and response.usage_metadata:
             usage = response.usage_metadata
-            result_data['usage']['input_tokens'] = getattr(usage, 'prompt_token_count', 0)
-            result_data['usage']['output_tokens'] = getattr(usage, 'candidates_token_count', 0)
+            result_data['usage']['input_tokens'] = getattr(usage, 'prompt_token_count', 0) or 0
+            result_data['usage']['output_tokens'] = getattr(usage, 'candidates_token_count', 0) or 0
             # Thinking tokens might be in cached or total
-            total_tokens = getattr(usage, 'total_token_count', 0)
+            total_tokens = getattr(usage, 'total_token_count', 0) or 0
             result_data['usage']['thinking_tokens'] = max(0, total_tokens - result_data['usage']['input_tokens'] - result_data['usage']['output_tokens'])
         
         # Extract response content
